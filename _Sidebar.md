@@ -1,4 +1,5 @@
 
+<<<<<<< HEAD
 * [Introduction](Home#introduction)
 * [API](API#api)
     * [Service](API#service)
