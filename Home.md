@@ -1,6 +1,4 @@
-Welcome to the czspas wiki!
-
-Just testing markdown for later.
+Just testing markdown for latter.
 Ignore the wiki for now
 
 Hi there
