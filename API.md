@@ -1,5 +1,7 @@
 # API
 
+* [Link test](#service-run)
+
 FILL ME
 ```cpp
 // Testing markdown
