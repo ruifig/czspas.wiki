@@ -6,7 +6,7 @@
         * [stop](API.md#service-stop)
         * [run](API.md#service-run)
         * [isStopped](API.md#service-isstopped)
-        * [reset](API.md#service-reset)
+        * [reset](API#service-reset)
         * [run](API.md#service-run)
     * [Acceptor](API.md#acceptor)
     * [Socket](API.md#socket)
