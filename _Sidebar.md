@@ -1,6 +1,9 @@
 
 * [Introduction](Home#introduction)
+	* [How to build](Home#how-to-build)
+	* [Donations](Home#donations)
 * [API](API#api)
+	* [API](API#guarantees-and-expectations)
     * [Service](API#service)
         * [post](API#service-post)
         * [stop](API#service-stop)

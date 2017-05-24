@@ -1,52 +1,31 @@
-Just testing markdown for latter.
-Ignore the wiki for now
-
 # Introduction
 
-Hi there
+czspas (Small Portable Asynchronous Sockets) is minimalistic socket library inspired by Asio/Boost Asio, implemented in 1 single header file.
 
-* [Test](#local-files)
-    * 1
-    * 
-        * 1
-* 1
+Features:
 
-**Hi there**
-*Hi there*
-Hi there
+* Currently works on Windows and Linux.
+	* Should be easy to port to any platform that supports BSD sockets.
+* No external dependencies.
+* Small codebase
+* Asynchronous Asio-like API.
+* Only IPv4 at the moment.
 
-# H
-## H
-### H3
+czspas was created with the intent of being used where a simple asynchronous TCP api is needed, but adding a dependency on something like Boost Asio (or Asio standalone) is overkill.
 
+It was originally created for [https://bitbucket.org/ruifig/czrpc](https://bitbucket.org/ruifig/czrpc) to remove the dependency on Asio.
 
-```cpp
-struct Foo
-{
-    int derp()
-    {
-        return 1;
-    }
-};
-```
+# How to build
 
-# API
+There is nothing to build. Just include ```spas.h``` (found in ```source\crazygaze\spas\```) in your probject.
 
-## cz::spas::Service
+Visual Studio 2015 or higher is required on Windows. On Linux, any recent version of gcc/clang should work.
 
-This is the entry point for anything you want to do with czspas.
-It coordinates all the I/O operations.
+# Donations
 
-Your application needs at least 1 object of this type.
+If you like czspas (or any of my other open source libraries), consider helping out with donations:
 
-### Service::post(...)
+[![Paypal](https://www.paypalobjects.com/webstatic/en_US/i/btn/png/btn_donate_cc_147x47.png)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=YYWNU5LWRH8HS)
 
+[![Patreon](https://cloud.githubusercontent.com/assets/8225057/5990484/70413560-a9ab-11e4-8942-1a63607c0b00.png)](https://www.patreon.com/RuiMVFigueira)
 
-## cz::spas::Acceptor
-
-## cz::spas::Socket
-
-## Local files
-
-asdf
-asdf
