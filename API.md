@@ -34,7 +34,7 @@ Use of czspas revolves around using just a couple of classes:
 **Service** is the hub that manages all asynchronous work.
 You need at least 1 instance of Service in your application.
 
-In practical terms, you can think of the Service class as a work queue. Asynchronous handlers for any work items deemed completed are queued for execution through a Service instance, and are executed from inside **Service::run()*.
+In practical terms, you can think of the Service class as a work queue. Asynchronous handlers for any work items deemed completed are queued for execution through a Service instance, and are executed from inside **Service::run()**.
 
 **Acceptor** is used to accept incoming connections. Any asynchronous work initiated for a given Acceptor instance will get its handler executed through the owning Service instance when the user calls **Service::run**
 
