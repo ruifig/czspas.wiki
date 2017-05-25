@@ -59,7 +59,7 @@ In order to make it easier to deal with compile errors due wrong handler signatu
 
 *Distinct objects*: Safe
 
-*Shared objects*: Safe, except **Service::run** like explained in [[Guarantees and expectations]]
+*Shared objects*: Safe, except **Service::run** like explained in [Guarantees and expectations]
 
 ### <a name="service-run">Service::run</a>
 
