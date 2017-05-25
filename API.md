@@ -64,38 +64,50 @@ In order to make it easier to deal with compile errors due wrong handler signatu
 ### <a name="service-run">Service::run</a>
 
 ```cpp
-void Service::run()
-```
+void run()```
 
 Run the processing loop. This blocks until a call to *stop()* is made.
 
-The asynchronous work handlers are executed from inside *run()*.
+The asynchronous work handlers are only ever executed from inside this function.
 
-Subsequent calls to *run()* will return immediately unless there is a prior call to *reset()*.
+Subsequent calls to this function will return immediately unless there is a prior call to *reset()*.
 
 ***Remarks***
 
-*run()* is not thread safe. Also, since your asynchronous handlers are executed from inside this function, be careful not to call it from your handlers, since it is not reentrant.
+* This function is not thread safe
+* Since your asynchronous handlers are executed from inside this function, be careful not to call it from your handlers, since it is not reentrant.
 
 ### <a name="service-post">Service::post</a>
 
-FILL ME
+```cpp
+void post(PostHandler&& h)```
+
+Request the Service to execute the given handler, but not from inside this function.
+The handler is queued for execution from a thread calling *run()*, and this function returns immediately.
+
 
 ### <a name="service-stop">Service::stop</a>
 
-FILL ME
+```cpp
+void stop()```
+
+Stop the Service processing loop.
+
+Subsequent calls to *run()* will return immediately until *reset()* is called
 
 ### <a name="service-isstopped">Service::isStopped</a>
 
-FILL ME
+```cpp
+bool isStopped() const```
+
+Determine if the Service has been stopped through an explicit call to *stop()*.
 
 ### <a name="service-reset">Service::reset</a>
 
-FILL ME
+```cpp
+bool reset() const```
 
-### <a name="service-run">Service::run</a>
-
-FILL ME
+Reset the Service in preparation for a subsequent *run()* invocation.
 
 ## BaseSocket
 
