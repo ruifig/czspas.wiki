@@ -64,7 +64,8 @@ In order to make it easier to deal with compile errors due wrong handler signatu
 ### <a name="service-run">Service::run</a>
 
 ```cpp
-void run()```
+void run()
+```
 
 Run the processing loop. This blocks until a call to *stop()* is made.
 
@@ -80,7 +81,8 @@ Subsequent calls to this function will return immediately unless there is a prio
 ### <a name="service-post">Service::post</a>
 
 ```cpp
-void post(PostHandler&& h)```
+void post(PostHandler&& h)
+```
 
 Request the Service to execute the given handler, but not from inside this function.
 The handler is queued for execution from a thread calling *run()*, and this function returns immediately.
@@ -89,7 +91,8 @@ The handler is queued for execution from a thread calling *run()*, and this func
 ### <a name="service-stop">Service::stop</a>
 
 ```cpp
-void stop()```
+void stop()
+```
 
 Stop the Service processing loop.
 
@@ -98,14 +101,16 @@ Subsequent calls to *run()* will return immediately until *reset()* is called
 ### <a name="service-isstopped">Service::isStopped</a>
 
 ```cpp
-bool isStopped() const```
+bool isStopped() const
+```
 
 Determine if the Service has been stopped through an explicit call to *stop()*.
 
 ### <a name="service-reset">Service::reset</a>
 
 ```cpp
-bool reset() const```
+bool reset() const
+```
 
 Reset the Service in preparation for a subsequent *run()* invocation.
 
