@@ -55,16 +55,27 @@ In order to make it easier to deal with compile errors due wrong handler signatu
 
 ## Service
 
-### Thread safety
+***Thread safety***
 
 *Distinct objects*: Safe
 
-*Shared objects*: Safe, except **Service::run** like explained in [Guarantees and expectations](#guarantees-and-expectations).
+*Shared objects*: Safe, except *Service::run* like explained in [Guarantees and expectations](#guarantees-and-expectations).
 
 ### <a name="service-run">Service::run</a>
 
-```cpp Service::run(bool loop = true)```
+```cpp
+void Service::run()
+```
 
+Run the processing loop. This blocks until a call to *stop()* is made.
+
+The asynchronous work handlers are executed from inside *run()*.
+
+Subsequent calls to *run()* will return immediately unless there is a prior call to *reset()*.
+
+***Remarks***
+
+*run()* is not thread safe. Also, since your asynchronous handlers are executed from inside this function, be careful not to call it from your handlers, since it is not reentrant.
 
 ### <a name="service-post">Service::post</a>
 
