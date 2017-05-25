@@ -137,9 +137,7 @@ Acceptor(Service& service)
 
 ***Parameters***
 
-**service**
-
-The Service object that will be managing all the work for this Acceptor.
+* **service**: The Service object that will be managing all the work for this Acceptor.
 All asynchronous work handlers for this Acceptor will be executed through this Service's *run()* function.
 
 ### <a name="acceptor-listen">Acceptor::listen</a>
