@@ -129,7 +129,7 @@ Accepts incoming connections
 
 *Shared objects*: Unsafe. See [Guarantees and expectations](#guarantees-and-expectations).
 
-### Constructor
+### <a name="acceptor-constructor">Constructor</a>
 
 ```cpp
 Acceptor(Service& service)
@@ -166,7 +166,7 @@ FILL ME
 
 FILL ME
 
-### Constructor
+### <a name="socket-constructor">Constructor</a>
 
 ```cpp
 Socket(Service& service)

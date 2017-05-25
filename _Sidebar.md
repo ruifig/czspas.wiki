@@ -17,3 +17,4 @@
 * [Acceptor](API#acceptor)
 	* [Constructor](API#acceptor-constructor)
 * [Socket](API#socket)
+	* [Constructor](API#socket-constructor)
