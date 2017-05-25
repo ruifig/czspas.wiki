@@ -18,6 +18,12 @@ In practical terms, you can think of the Service class as a work queue. Asynchro
 
 **Error** is used to report error throughout the API.
 
+***Structure***
+
+The entire relevant API resides in the ```cz::spas`` namespace. Implementation details reside in the ```cz::spas::detail``` namespace and doesn't need to be used directly. 
+
+Functions prefixed with "_" should not be used. Those are accessible to make coding the unit tests easier.
+
 ## Guarantees and expectations
 
 Since czspas is inspired by Asio, and the API is somewhat similar, it provides a similar set of guarantees.
@@ -87,7 +93,6 @@ void post(PostHandler&& h)
 Request the Service to execute the given handler, but not from inside this function.
 The handler is queued for execution from a thread calling *run()*, and this function returns immediately.
 
-
 ### <a name="service-stop">Service::stop</a>
 
 ```cpp
@@ -114,13 +119,28 @@ bool reset() const
 
 Reset the Service in preparation for a subsequent *run()* invocation.
 
-## BaseSocket
-
-FILL ME
-
 ## Acceptor
 
-FILL ME
+Accepts incoming connections
+
+***Thread safety***
+
+*Distinct objects*: Safe
+
+*Shared objects*: Unsafe. See [Guarantees and expectations](#guarantees-and-expectations).
+
+### Constructor
+
+```cpp
+Acceptor(Service& service)
+```
+
+***Parameters***
+
+**service**
+
+The Service object that will be managing all the work for this Acceptor.
+All asynchronous work handlers for this Acceptor will be executed through this Service's *run()* function.
 
 ### <a name="acceptor-listen">Acceptor::listen</a>
 
@@ -140,7 +160,24 @@ FILL ME
 
 ## Socket
 
+*Distinct objects*: Safe
+
+*Shared objects*: Unsafe. See [Guarantees and expectations](#guarantees-and-expectations).
+
 FILL ME
+
+### Constructor
+
+```cpp
+Socket(Service& service)
+```
+***Parameters***
+
+**service**
+
+The Service object that will be managing all the work for this Socket.
+All asynchronous work handlers for this Socket will be executed through this Service's *run()* function.
+
 
 ### <a name="socket-connect">Socket::connect</a>
 
