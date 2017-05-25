@@ -48,12 +48,12 @@ All functions/methods that initiate asynchronous work take as a parameter a call
 
 In order to make it easier to deal with compile errors due wrong handler signature, the API classifies handlers in 3 types, instead of using templated parameters in most situations.
 
-* PostHandler **void ()**
+* PostHandler: ```void ()```
 	* Handler type for work explicitly queued with [Service::post](#service-post)
-* ConnectHandler **void (const Error& ec)**
+* ConnectHandler: ```void (const Error& ec)```
 	* Handler type used for initiating connections. E.g: Used with [Acceptor::asyncAccept](#acceptor-accept) and [Socket::asyncConnect](#socket-asyncConnect)
-* TransferHandler **void (const Error& ec , size_t transfered)**
-	** Handler type used for sending and receiving data. E.g: [asyncSend](#asyncsend) and [asyncReceive](#asyncreceive)
+* TransferHandler: ```void (const Error& ec , size_t transfered)```
+	* Handler type used for sending and receiving data. E.g: [asyncSend](#asyncsend) and [asyncReceive](#asyncreceive)
 
 ## Service
 
