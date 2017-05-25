@@ -1,4 +1,22 @@
-# API
+## Overall design
+
+Use of czspas revolves around using just a couple of classes:
+
+* [Service](#service)
+* [Acceptor](#acceptor)
+* [Socket](#socket)
+* [Error](#error)
+
+**Service** is the hub that manages all asynchronous work.
+You need at least 1 Service instance in your application.
+
+In practical terms, you can think of the Service class as a work queue. Asynchronous handlers for any work items deemed completed are queued for execution through a Service instance and are executed from inside **Service::run()**.
+
+**Acceptor** is used to accept incoming connections. Any asynchronous work initiated for a given Acceptor instance will get its handler executed through the owning Service instance when the user calls **Service::run**
+
+**Socket** is used to send and receive data. Like **Acceptor**, handlers for any asynchronous work initiated for a Socket instance is executed through the owning Service instance.
+
+**Error** is used to report error throughout the API.
 
 ## Guarantees and expectations
 
@@ -22,27 +40,7 @@ Also, similar to Asio, the API expects the following from the user code:
 	* For example, a given ```Socket``` instance must stay alive while there are pending asynchronous operations using it.
 	* A common solution to this lifetime problem is to put all the relevant objects and buffers in a class/struct and bind a shared_ptr to any completion handler that needs it. This effectively keeps the relevant objects alive for the duration of the asynchronous operation.
 
-## Overal design
-
-Use of czspas revolves around using just a couple of classes:
-
-* [Service](#service)
-* [Acceptor](#acceptor)
-* [Socket](#socket)
-* [Error](#error)
-
-**Service** is the hub that manages all asynchronous work.
-You need at least 1 instance of Service in your application.
-
-In practical terms, you can think of the Service class as a work queue. Asynchronous handlers for any work items deemed completed are queued for execution through a Service instance, and are executed from inside **Service::run()**.
-
-**Acceptor** is used to accept incoming connections. Any asynchronous work initiated for a given Acceptor instance will get its handler executed through the owning Service instance when the user calls **Service::run**
-
-**Socket** is used to send and receive data. Like **Acceptor**, handlers for any asynchronous work initiated for a Socket instance is executed through the owning Service instance.
-
-**Error** is used to report error throughout the API.
-
-## Types of callbacks
+## Type of callbacks
 
 All functions/methods that initiate asynchronous work take as a parameter a callback that is executed when the work in question is completed (succesfully, in error, or cancelled).
 
@@ -57,15 +55,20 @@ In order to make it easier to deal with compile errors due wrong handler signatu
 
 ## Service
 
+### Thread safety
+
+*Distinct objects*: Safe
+
+*Shared objects*: Safe, except **Service::run** like explained in [[Guarantees and expectations]]
+
+### <a name="service-run">Service::run</a>
+
+
 ### <a name="service-post">Service::post</a>
 
 FILL ME
 
 ### <a name="service-stop">Service::stop</a>
-
-FILL ME
-
-### <a name="service-run">Service::run</a>
 
 FILL ME
 
