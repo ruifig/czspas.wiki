@@ -22,10 +22,40 @@ Also, similar to Asio, the API expects the following from the user code:
 	* For example, a given ```Socket``` instance must stay alive while there are pending asynchronous operations using it.
 	* A common solution to this lifetime problem is to put all the relevant objects and buffers in a class/struct and bind a shared_ptr to any completion handler that needs it. This effectively keeps the relevant objects alive for the duration of the asynchronous operation.
 
+## Overal design
+
+Use of czspas revolves around using just a couple of classes:
+
+* [Service](#service)
+* [Acceptor](#acceptor)
+* [Socket](#socket)
+* [Error](#error)
+
+**Service** is the hub that manages all asynchronous work.
+You need at least 1 instance of Service in your application.
+
+In practical terms, you can think of the Service class as a work queue. Asynchronous handlers for any work items deemed completed are queued for execution through a Service instance, and are executed from inside **Service::run()*.
+
+**Acceptor** is used to accept incoming connections. Any asynchronous work initiated for a given Acceptor instance will get its handler executed through the owning Service instance when the user calls **Service::run**
+
+**Socket** is used to send and receive data. Like **Acceptor**, handlers for any asynchronous work initiated for a Socket instance is executed through the owning Service instance.
+
+**Error** is used to report error throughout the API.
+
+## Types of callbacks
+
+All functions/methods that initiate asynchronous work take as a parameter a callback that is executed when the work in question is completed (succesfully, in error, or cancelled).
+
+In order to make it easier to deal with compile errors due wrong handler signature, the API classifies handlers in 3 types, instead of using templated parameters in most situations.
+
+* PostHandler **void ()**
+	* Handler type for work explicitly queued with [Service::post](#service-post)
+* ConnectHandler **void (const Error& ec)**
+	* Handler type used for initiating connections. E.g: Used with [Acceptor::asyncAccept](#acceptor-accept) and [Socket::asyncConnect](#socket-asyncConnect)
+* TransferHandler **void (const Error& ec , size_t transfered)**
+	** Handler type used for sending and receiving data. E.g: [asyncSend](#asyncsend) and [asyncReceive](#asyncreceive)
 
 ## Service
-
-FILL ME
 
 ### <a name="service-post">Service::post</a>
 
@@ -51,10 +81,78 @@ FILL ME
 
 FILL ME
 
+## BaseSocket
+
+FILL ME
+
 ## Acceptor
+
+FILL ME
+
+### <a name="acceptor-listen">Acceptor::listen</a>
+
+FILL ME
+
+### <a name="acceptor-listenEx">Acceptor::listenEx</a>
+
+FILL ME
+
+### <a name="acceptor-accept">Acceptor::accept</a>
+
+FILL ME
+
+### <a name="acceptor-asyncaccept">Acceptor::asyncAccept</a>
 
 FILL ME
 
 ## Socket
 
 FILL ME
+
+### <a name="socket-connect">Socket::connect</a>
+
+FILL ME
+
+### <a name="socket-asyncconnect">Socket::asyncConnect</a>
+
+FILL ME
+
+### <a name="socket-sendsome">Socket::sendSome</a>
+
+FILL ME
+
+### <a name="socket-asyncsendsome">Socket::asyncSendSome</a>
+
+FILL ME
+
+### <a name="socket-receivesome">Socket::receiveSome</a>
+
+FILL ME
+
+### <a name="socket-asyncreceivesome">Socket::asyncReceiveSome</a>
+
+FILL ME
+
+### <a name="socket-cancel">Socket::cancel</a>
+
+FILL ME
+
+## Free functions
+
+### send
+
+FILL ME
+
+### asyncSend
+
+FILL ME
+
+## receive
+
+FILL ME
+
+## asyncReceive
+
+FILL ME
+
+
