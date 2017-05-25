@@ -137,6 +137,10 @@ FILL ME
 
 FILL ME
 
+## Error
+
+FILL ME
+
 ## Free functions
 
 ### send
