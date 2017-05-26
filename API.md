@@ -164,16 +164,16 @@ This function is hardcoded to bind&listen with the most commonly used parameters
 
 * It binds to address *0.0.0.0* (listen on any available network interface)
 * Uses the default backlog (Maximum allowed)
-* On Linux, it enabled SO_REUSEADDR
+* On Linux, it enables *SO_REUSEADDR*
 
-Use the *listenEx()* wish you wish to use costum parameters.
+Use the *listenEx()* if you wish to use custom parameters.
 
 ### <a name="acceptor-listenEx">Acceptor::listenEx</a>
 
 ```cpp
 Error listenEx(const char* bindIP, int port, int backlog, bool reuseAddr)
 ```
-Like *listen()*, it starts listening for new connections, but accept more parameters to tweak behaviour.
+Like *listen()*, it starts listening for new connections, but accepts more parameters to tweak behaviour.
 
 ***Return value***
 
@@ -182,14 +182,14 @@ Use the returned *Error* object to check for errors
 ***Parameters***
 
 * **bindIP** : Address to bind to
-	* A *nullptr* or *0.0.0.0" will listen for incoming connections on any available network interface.
+	* A *nullptr* or *0.0.0.0* will listen for incoming connections on any available network interface.
 	* An explicit value (e.g: *127.0.0.1*) will only listen for connections to that specific network interface (aka: localhost).
-	* An example on what situation this can be useful is for example if are using czspas for interprocess communications (processes on the same machine), and you only want to accept connections that originated locally (A process on the same machine).
+	* An example on what situation this can be useful is for example if are using czspas for interprocess communications (processes on the same machine), and so you only want to accept connections that originated locally (A process on the same machine).
 * **port** : Port to listen on.
 	* A value of *0* will let the OS pick a free port. 
 * **backlog** : The maximum length of the queue of pending connections.
 	* This is mostly an hint to the OS. Don't expect this to work the same way on every OS
-* **reuseAddr* : If true it will set the SO_REUSEADDR options on the socket.
+* **reuseAddr** : If true it will set the *SO_REUSEADDR* option on the socket.
 	* To understand the implications of this on a specific OS, read [https://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t](https://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t)
 
 ### <a name="acceptor-accept">Acceptor::accept</a>
