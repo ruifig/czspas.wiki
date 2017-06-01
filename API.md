@@ -218,7 +218,7 @@ Starts an asynchronous accept. Once a new connection is accepted (or an error oc
 
 ### <a name="acceptor-cancel">Acceptor::cancel</a>
 
-``cpp
+```cpp
 void cancel();
 ```
 
