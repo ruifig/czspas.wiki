@@ -194,11 +194,39 @@ Use the returned *Error* object to check for errors
 
 ### <a name="acceptor-accept">Acceptor::accept</a>
 
-FILL ME
+```cpp
+Error accept(Socket& sock, int timeoutMs=-1)
+```
+
+Accepts a new connection. You need to call *listen* before calling this function.
+
+**Return Value**
+
+Use the returned *Error* object to check for errors
+
+**Parameters**
+
+* **sock** : Socket where to put the incoming connection.
+	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined othwerwise.
+* **timeoutMs** : Timeout for the operation, in milliseconds.
+	* The default value (-1) means no timeout should be used;
 
 ### <a name="acceptor-asyncaccept">Acceptor::asyncAccept</a>
 
-FILL ME
+```cpp
+void asyncAccept(Socket& sock, ConnectHandler&& h)
+void asyncAccept(Socket& sock, timeoutMs, ConnectHandler&& h)
+```
+
+Starts an asynchronous accept. Once a new connection is accepted (or an error occurs), the handler will be executed from a thread running *thread::run*.
+
+**Parameters**
+
+* **sock** : Socket where to put the incoming connection.
+	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined othwerwise.
+* *timeoutMs* : Timeout for the operation, in milliseconds.
+
+
 
 ## Socket
 

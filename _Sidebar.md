@@ -16,6 +16,8 @@
 	* [reset](API#service-reset)
 * [Acceptor](API#acceptor)
 	* [Constructor](API#acceptor-constructor)
+	* [listen](API#acceptor-listen)
+	* [listen](API#acceptor-listenEx)
 * [Socket](API#socket)
 	* [Constructor](API#socket-constructor)
 
