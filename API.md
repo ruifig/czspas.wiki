@@ -70,7 +70,7 @@ In order to make it easier to deal with compile errors due wrong handler signatu
 ### <a name="service-run">Service::run</a>
 
 ```cpp
-void run()
+void run();
 ```
 
 Run the processing loop. This blocks until a call to *stop()* is made.
@@ -87,7 +87,7 @@ Subsequent calls to this function will return immediately unless there is a prio
 ### <a name="service-post">Service::post</a>
 
 ```cpp
-void post(PostHandler&& h)
+void post(PostHandler&& h);
 ```
 
 Request the Service to execute the given handler, but not from inside this function.
@@ -96,7 +96,7 @@ The handler is queued for execution from a thread calling *run()*, and this func
 ### <a name="service-stop">Service::stop</a>
 
 ```cpp
-void stop()
+void stop();
 ```
 
 Stop the Service processing loop.
@@ -106,7 +106,7 @@ Subsequent calls to *run()* will return immediately until *reset()* is called
 ### <a name="service-isstopped">Service::isStopped</a>
 
 ```cpp
-bool isStopped() const
+bool isStopped() const;
 ```
 
 Determine if the Service has been stopped through an explicit call to *stop()*.
@@ -114,7 +114,7 @@ Determine if the Service has been stopped through an explicit call to *stop()*.
 ### <a name="service-reset">Service::reset</a>
 
 ```cpp
-bool reset() const
+bool reset() const;
 ```
 
 Reset the Service in preparation for a subsequent *run()* invocation.
@@ -132,7 +132,7 @@ Accepts incoming connections
 ### <a name="acceptor-constructor">Constructor</a>
 
 ```cpp
-Acceptor(Service& service)
+Acceptor(Service& service);
 ```
 
 ***Parameters***
@@ -143,37 +143,12 @@ All asynchronous work handlers for this Acceptor will be executed through this S
 ### <a name="acceptor-listen">Acceptor::listen</a>
 
 ```cpp
-Error listen(int port)
+Error listen(int port); // (1)
+Error listenEx(const char* bindIP, int port, int backlog, bool reuseAddr); // (2)
 ```
 
 Start listening for new connections.
 After calling this function, new connections can be acquired with *accept()* or *asyncAccept()*.
-
-***Return value***
-
-Use the returned *Error* object to check for errors
-
-***Parameters***
-
-* **port** : Port to listen on.
-	* A value of *0* will let the OS pick a free port. 
-
-***Remarks*** 
-
-This function is hardcoded to bind&listen with the most commonly used parameters. such as:
-
-* It binds to address *0.0.0.0* (listen on any available network interface)
-* Uses the default backlog (Maximum allowed)
-* On Linux, it enables *SO_REUSEADDR*
-
-Use the *listenEx()* if you wish to use custom parameters.
-
-### <a name="acceptor-listenEx">Acceptor::listenEx</a>
-
-```cpp
-Error listenEx(const char* bindIP, int port, int backlog, bool reuseAddr)
-```
-Like *listen()*, it starts listening for new connections, but accepts more parameters to tweak behaviour.
 
 ***Return value***
 
@@ -192,10 +167,21 @@ Use the returned *Error* object to check for errors
 * **reuseAddr** : If true it will set the *SO_REUSEADDR* option on the socket.
 	* To understand the implications of this on a specific OS, read [https://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t](https://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t)
 
+
+***Remarks*** 
+
+(1) should is probably enough for most cases. It assumes the most common parameters for a server application, such as:
+
+* It binds to address *0.0.0.0* (listen on any available network interface)
+* Uses the default backlog (Maximum allowed)
+* On Linux, it enables *SO_REUSEADDR*
+
+(2) allows full control over all available parameters
+
 ### <a name="acceptor-accept">Acceptor::accept</a>
 
 ```cpp
-Error accept(Socket& sock, int timeoutMs=-1)
+Error accept(Socket& sock, int timeoutMs=-1);
 ```
 
 Accepts a new connection. You need to call *listen* before calling this function.
@@ -214,8 +200,8 @@ Use the returned *Error* object to check for errors
 ### <a name="acceptor-asyncaccept">Acceptor::asyncAccept</a>
 
 ```cpp
-void asyncAccept(Socket& sock, ConnectHandler&& h)
-void asyncAccept(Socket& sock, timeoutMs, ConnectHandler&& h)
+void asyncAccept(Socket& sock, ConnectHandler&& h); // (1)
+void asyncAccept(Socket& sock, timeoutMs, ConnectHandler&& h); // (2)
 ```
 
 Starts an asynchronous accept. Once a new connection is accepted (or an error occurs), the handler will be executed from a thread running *thread::run*.
@@ -226,7 +212,45 @@ Starts an asynchronous accept. Once a new connection is accepted (or an error oc
 	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined othwerwise.
 * *timeoutMs* : Timeout for the operation, in milliseconds.
 
+**Remarks**
 
+(1) Assumes a timeout of -1 (no timeout)
+
+### <a name="acceptor-cancel">Acceptor::cancel</a>
+
+``cpp
+void cancel();
+```
+
+Cancels all outstanding asynchronous operations. The handlers for the cancelled operations will be passed the *Error::Code::Cancelled* error.
+
+### <a name="acceptor-getservice">Acceptor::getService</a>
+
+```cpp
+Service& getService();
+```
+
+Get the Service associated with this object.
+
+### <a name="acceptor-setlinger">Acceptor::setLinger</a>
+
+```cpp
+void setLinger(bool enabled, unsigned short timeoutSeconds);
+```
+
+Controls the SO_LINGER socket options.
+
+**Remarks**
+
+You should know what SO_LINGER does before trying to use this function.
+
+### <a name="acceptor-getlocaladdr">Acceptor::getLocalAddr</a>
+
+```cpp
+const std::pair<std::string, int>& getLocalAddr() const;
+```
+
+Returns the address the Acceptor is listening on.
 
 ## Socket
 
@@ -239,7 +263,7 @@ FILL ME
 ### <a name="socket-constructor">Constructor</a>
 
 ```cpp
-Socket(Service& service)
+Socket(Service& service);
 ```
 ***Parameters***
 

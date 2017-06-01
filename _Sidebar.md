@@ -17,7 +17,12 @@
 * [Acceptor](API#acceptor)
 	* [Constructor](API#acceptor-constructor)
 	* [listen](API#acceptor-listen)
-	* [listen](API#acceptor-listenEx)
+	* [accept](API#acceptor-accept)
+	* [asyncAccept](API#acceptor-asyncaccept)
+	* [cancel](API#acceptor-cancel)
+	* [getService](API#acceptor-getservice)
+	* [setLinger](API#acceptor-setlinger)
+	* [getLocalAddr](API#acceptor-getlocaladdr)
 * [Socket](API#socket)
 	* [Constructor](API#socket-constructor)
 
