@@ -25,4 +25,11 @@
 	* [getLocalAddr](API#acceptor-getlocaladdr)
 * [Socket](API#socket)
 	* [Constructor](API#socket-constructor)
+	* [connect](API#socket-connect)
+	* [asyncConnect](API#socket-asyncconnect)
+	* [sendSome](API#socket-sendsome)
+	* [asyncSendSome](API#socket-asyncsendsome)
+	* [receiveSome](API#socket-receivesome)
+	* [asyncReceiveSome](API#socket-asyncreceivesome)
+	* [cancel](API#socket-cancel)
 

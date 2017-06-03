@@ -150,10 +150,6 @@ Error listenEx(const char* bindIP, int port, int backlog, bool reuseAddr); // (2
 Start listening for new connections.
 After calling this function, new connections can be acquired with *accept()* or *asyncAccept()*.
 
-***Return value***
-
-Use the returned *Error* object to check for errors
-
 ***Parameters***
 
 * **bindIP** : Address to bind to
@@ -167,6 +163,9 @@ Use the returned *Error* object to check for errors
 * **reuseAddr** : If true it will set the *SO_REUSEADDR* option on the socket.
 	* To understand the implications of this on a specific OS, read [https://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t](https://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t)
 
+***Return value***
+
+Use the returned *Error* object to check for errors
 
 ***Remarks*** 
 
@@ -186,16 +185,16 @@ Error accept(Socket& sock, int timeoutMs=-1);
 
 Accepts a new connection. You need to call *listen* before calling this function.
 
-**Return Value**
-
-Use the returned *Error* object to check for errors
-
-**Parameters**
+***Parameters***
 
 * **sock** : Socket where to put the incoming connection.
 	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined othwerwise.
 * **timeoutMs** : Timeout for the operation, in milliseconds.
 	* The default value (-1) means no timeout should be used;
+
+***Return Value***
+
+Use the returned *Error* object to check for errors
 
 ### <a name="acceptor-asyncaccept">Acceptor::asyncAccept</a>
 
@@ -206,13 +205,14 @@ void asyncAccept(Socket& sock, timeoutMs, ConnectHandler&& h); // (2)
 
 Starts an asynchronous accept. Once a new connection is accepted (or an error occurs), the handler will be executed from a thread running *thread::run*.
 
-**Parameters**
+***Parameters***
 
 * **sock** : Socket where to put the incoming connection.
 	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined othwerwise.
-* *timeoutMs* : Timeout for the operation, in milliseconds.
+* **timeoutMs** : Timeout for the operation, in milliseconds.
+* **h** : Completion handler for the operation.
 
-**Remarks**
+***Remarks***
 
 (1) Assumes a timeout of -1 (no timeout)
 
@@ -230,7 +230,9 @@ Cancels all outstanding asynchronous operations. The handlers for the cancelled 
 Service& getService();
 ```
 
-Get the Service associated with this object.
+***Return value***
+
+The Service associated with this object.
 
 ### <a name="acceptor-setlinger">Acceptor::setLinger</a>
 
@@ -240,7 +242,7 @@ void setLinger(bool enabled, unsigned short timeoutSeconds);
 
 Controls the SO_LINGER socket options.
 
-**Remarks**
+***Remarks***
 
 You should know what SO_LINGER does before trying to use this function.
 
@@ -250,7 +252,9 @@ You should know what SO_LINGER does before trying to use this function.
 const std::pair<std::string, int>& getLocalAddr() const;
 ```
 
-Returns the address the Acceptor is listening on.
+***Return value***
+
+The address the Acceptor is listening on (ip and port).
 
 ## Socket
 
@@ -258,7 +262,11 @@ Returns the address the Acceptor is listening on.
 
 *Shared objects*: Unsafe. See [Guarantees and expectations](#guarantees-and-expectations).
 
-FILL ME
+*Socket* is what you actually use to send and receive data.
+
+The available methods for sending and receiving data do not necessarly send/receive all the requested data. They complete as soon the OS says some data was sent/received.
+
+To send/receive a buffer in its entirety, use the composed operations (e.g: *cz::spas::send*). Composed operations make multiple calls to the equivalent Socket operations until all the data is send/received or an error occurs.
 
 ### <a name="socket-constructor">Constructor</a>
 
@@ -270,18 +278,65 @@ Socket(Service& service);
 * **service** : The Service object that will be managing all the work for this Socket.
 All asynchronous work handlers for this Socket will be executed through this Service's *run()* function.
 
-
 ### <a name="socket-connect">Socket::connect</a>
 
-FILL ME
+```cpp
+Error connect(const char* ip, int port);
+```
+***Parameters***
+
+* **ip** : The ip to connect to.
+* **port** : Port to connect to
+
+***Return value***
+
+The operation result (success or an error)
 
 ### <a name="socket-asyncconnect">Socket::asyncConnect</a>
 
-FILL ME
+```cpp
+void asyncConnect(const char* ip, int port, ConnectHandler&& h); // (1)
+void asyncConnect(const char* ip, int port, int timeoutMs, ConnectHandler&& h); // (2)
+```
+
+Starts an asynchronous connect operation
+
+***Parameters***
+
+* **ip** : The ip to connect to
+* **port** : Port to connect to
+* **timeoutMs** : The timeout for the operation in milliseconds. If the operation doesn't complete (successfully or in error) within this time, it will be cancelled and the completion handler will be passed *Error::Code::Cancelled*.
+* **h** : The completion handler for the operation.
+
+***Remarks***
+
+(1) It uses a timeout of *-1* (no timeout)
 
 ### <a name="socket-sendsome">Socket::sendSome</a>
 
-FILL ME
+```cpp
+size_t sendSome(const char* buf, size_t bufSize, Error& ec); // (1)
+size_t sendSome(const char* buf, size_t bufSize, int timeoutMs, Error& ec); // (2)
+```
+Synchronously sends data. It will block until some data is sent or an error occurs.
+
+***Parameters***
+
+* **buf** : Pointer to the data to send.
+* **bufSize** : Size of the data to send (in bytes).
+* **timeoutMs** : The timeout for the operation in milliseconds. If the operation doesn't complete (successfully or in error) within this time, it will be cancelled and the completion handler will be passed *Error::Code::Cancelled*.
+* **ec** : Where you'll get the operation result (success or an error)
+
+***Return value***
+
+How many bytes were sent. This can be smaller than *bufSize*.
+
+Note that this doesn't necessarily means the peer received the data. Just means the data was passed to the Operating System's transport layer.
+
+***Remarks***
+
+* (1) It uses a timeout of *-1* (no timeout)
+* Use the free function *send* to send a buffer in is entirety.
 
 ### <a name="socket-asyncsendsome">Socket::asyncSendSome</a>
 
