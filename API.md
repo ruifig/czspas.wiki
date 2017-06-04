@@ -7,6 +7,8 @@ Use of czspas revolves around using just a couple of classes:
 * [Socket](#socket)
 * [Error](#error)
 
+**Error** is used to report error throughout the API.
+
 **Service** is the hub that manages all asynchronous work.
 You need at least 1 Service instance in your application.
 
@@ -15,8 +17,6 @@ In practical terms, you can think of the Service class as a work queue. Asynchro
 **Acceptor** is used to accept incoming connections. Any asynchronous work initiated for a given Acceptor instance will get its handler executed through the owning Service instance when the user calls **Service::run**
 
 **Socket** is used to send and receive data. Like **Acceptor**, handlers for any asynchronous work initiated for a Socket instance is executed through the owning Service instance.
-
-**Error** is used to report error throughout the API.
 
 ***Structure***
 
@@ -56,8 +56,17 @@ In order to make it easier to deal with compile errors due wrong handler signatu
 	* Handler type for work explicitly queued with [Service::post](#service-post)
 * ConnectHandler: ```void (const Error& ec)```
 	* Handler type used for initiating connections. E.g: Used with [Acceptor::asyncAccept](#acceptor-accept) and [Socket::asyncConnect](#socket-asyncConnect)
+	* **ec** : Tells if the operation completed successfully or not.
 * TransferHandler: ```void (const Error& ec , size_t transfered)```
 	* Handler type used for sending and receiving data. E.g: [asyncSend](#asyncsend) and [asyncReceive](#asyncreceive)
+	* **ec** : Tells if the operation completed successfully or not.
+	* **transfered** : How much data was sent (if it was a send operation), or received (if it was a receive operation).
+
+
+## Error
+
+FILL ME
+	* Explain that for operations with a timeout parameter, it will give an error of Error::Code::Timeout
 
 ## Service
 
@@ -256,6 +265,20 @@ const std::pair<std::string, int>& getLocalAddr() const;
 
 The address the Acceptor is listening on (ip and port).
 
+### <a name="acceptor-gethandle">Acceptor::getHandle</a>
+
+```cpp
+SocketHandle getHandle();
+```
+
+***Return value***
+
+The native socket handle.
+
+***Remarks***
+
+This function is provided just as convenience if you wish to do something czspas doesn't support. BE CAREFUL with what you do with the handle.
+
 ## Socket
 
 *Distinct objects*: Safe
@@ -264,9 +287,12 @@ The address the Acceptor is listening on (ip and port).
 
 *Socket* is what you actually use to send and receive data.
 
-The available methods for sending and receiving data do not necessarly send/receive all the requested data. They complete as soon the OS says some data was sent/received.
+***Remarks***
 
-To send/receive a buffer in its entirety, use the composed operations (e.g: *cz::spas::send*). Composed operations make multiple calls to the equivalent Socket operations until all the data is send/received or an error occurs.
+* The available methods for sending and receiving data do not necessarly send/receive all the requested data. They complete as soon the OS says some data was sent/received.
+	* To send/receive a buffer in its entirety, use the composed operations (e.g: *cz::spas::send*). Composed operations make multiple calls to the equivalent Socket operations until all the data is sent/received or an error occurs.
+* Only one send operation and one receive operation can be active at one point.
+	* In other words, do not make a call to any send (synchronous or asynchronous) while there is another send operation in progress. Same for receive operations.
 
 ### <a name="socket-constructor">Constructor</a>
 
@@ -305,7 +331,7 @@ Starts an asynchronous connect operation
 
 * **ip** : The ip to connect to
 * **port** : Port to connect to
-* **timeoutMs** : The timeout for the operation in milliseconds. If the operation doesn't complete (successfully or in error) within this time, it will be cancelled and the completion handler will be passed *Error::Code::Cancelled*.
+* **timeoutMs** : The timeout for the operation in milliseconds.
 * **h** : The completion handler for the operation.
 
 ***Remarks***
@@ -315,50 +341,165 @@ Starts an asynchronous connect operation
 ### <a name="socket-sendsome">Socket::sendSome</a>
 
 ```cpp
-size_t sendSome(const char* buf, size_t bufSize, Error& ec); // (1)
-size_t sendSome(const char* buf, size_t bufSize, int timeoutMs, Error& ec); // (2)
+size_t sendSome(const char* buf, size_t len, Error& ec); // (1)
+size_t sendSome(const char* buf, size_t len, int timeoutMs, Error& ec); // (2)
 ```
 Synchronously sends data. It will block until some data is sent or an error occurs.
 
 ***Parameters***
 
 * **buf** : Pointer to the data to send.
-* **bufSize** : Size of the data to send (in bytes).
-* **timeoutMs** : The timeout for the operation in milliseconds. If the operation doesn't complete (successfully or in error) within this time, it will be cancelled and the completion handler will be passed *Error::Code::Cancelled*.
+* **len** : Size of the data to send (in bytes).
+* **timeoutMs** : The timeout for the operation in milliseconds.
 * **ec** : Where you'll get the operation result (success or an error)
 
 ***Return value***
 
-How many bytes were sent. This can be smaller than *bufSize*.
+How many bytes were sent. This can be smaller than *len*.
 
 Note that this doesn't necessarily means the peer received the data. Just means the data was passed to the Operating System's transport layer.
 
 ***Remarks***
 
 * (1) It uses a timeout of *-1* (no timeout)
-* Use the free function *send* to send a buffer in is entirety.
+* This operation might send less data than *len*. Use the free function *send* to send a buffer in is entirety.
 
 ### <a name="socket-asyncsendsome">Socket::asyncSendSome</a>
 
-FILL ME
+```cpp
+void asyncSendSome(const char* buf, size_t len, TransferHandler&& h); // (1)
+void asyncSendSome(const char* buf, size_t len, int timeoutMs, TransferHandler&& h); // (2)
+```
+
+Starts an asynchronous send operation.
+
+***Parameters***
+
+* **buf** : Pointer to the data to send.
+* **len** : Size of the data to send (in bytes).
+* **timeoutMs** : The timeout for the operation in milliseconds.
+* **h** : Completion handler for the operation.
+
+***Remarks***
+
+* (1) It uses a timeout of *-1* (no timeout)
+* This operation might send less data than *len*. Use the free function *asyncSend* to send a buffer in is entirety.
 
 ### <a name="socket-receivesome">Socket::receiveSome</a>
 
-FILL ME
+```cpp
+size_t receiveSome(char* buf, size_t len, Error& ec); // (1)
+size_t receiveSome(char* buf, size_t len, int timeoutMs, Error& ec); // (2)
+```
+
+Synchronously receives data. It will block until some data is receive or an error occurs.
+
+***Parameters***
+
+* **buf** : Pointer to where the data received should be copied to.
+* **len** : How much data to receive.
+* **timeoutMs** : The timeout for the operation in milliseconds. If no data is received within this time (successfully or in error), it will return *Error::Code::Timeout*.
+* **ec** : Where you'll get the operation result (success or an error)
+
+***Return value***
+
+How many bytes were sent. This can be smaller than *len*.
+
+Note that this doesn't necessarily means the peer received the data. Just means the data was passed to the Operating System's transport layer.
+
+***Remarks***
+
+* (1) It uses a timeout of *-1* (no timeout)
+* This operation might receive less data than *len*. Use the free function *receive* to receive a buffer in is entirety.
 
 ### <a name="socket-asyncreceivesome">Socket::asyncReceiveSome</a>
 
-FILL ME
+```cpp
+void asyncReceiveSome(char* buf, size_t len, TransferHandler&& h); // (1)
+void asyncReceiveSome(char* buf, size_t len, int timeoutMs, TransferHandler&& h); // (2)
+```
+
+Starts an asynchronous receive operation.
+
+***Parameters***
+
+* **buf** : Pointer to where the received data should be copied to.
+* **len** : How much data to receive.
+* **timeoutMs** : The timeout for the operation in milliseconds.
+* **h** : Completion handler for the operation.
+
+***Remarks***
+
+* (1) It uses a timeout of *-1* (no timeout)
+* This operation might receive less data than *len*. Use the free function *asyncReceive* to receive a buffer in is entirety.
 
 ### <a name="socket-cancel">Socket::cancel</a>
 
-FILL ME
+```cpp
+void cancel();
+```
 
-## Error
+Cancels all outstanding asynchronous operations. The handlers for the cancelled operations will be passed the *Error::Code::Cancelled* error.
 
-FILL ME
+### <a name="socket-getservice">Socket::getService</a>
+
+```cpp
+Service& getService();
+```
+
+***Return value***
+
+The Service associated with this object.
+
+### <a name="socket-setlinger">Socket::setLinger</a>
+
+```cpp
+void setLinger(bool enabled, unsigned short timeoutSeconds);
+```
+
+Controls the SO_LINGER socket options.
+
+***Remarks***
+
+You should know what SO_LINGER does before trying to use this function.
+
+### <a name="socket-getlocaladdr">Socket::getLocalAddr</a>
+
+```cpp
+const std::pair<std::string, int>& getLocalAddr() const;
+```
+
+***Return value***
+
+Returns the local address of the socket (ip and port).
+
+### <a name="socket-getpeeraddr">Socket::getPeerAddr</a>
+
+```cpp
+const std::pair<std::string, int>& getPeerAddr() const;
+```
+
+***Return value***
+
+Returns the peer address of the socket (ip and port).
+
+### <a name="socket-gethandle">Socket::getHandle</a>
+
+```cpp
+SocketHandle getHandle();
+```
+
+***Return value***
+
+The native socket handle.
+
+***Remarks***
+
+This function is provided just as convenience if you wish to do something czspas doesn't support. BE CAREFUL with what you do with the handle.
 
 ## Free functions
+
+FILL ME
 
 ### send
 
