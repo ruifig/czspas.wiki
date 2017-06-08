@@ -41,16 +41,16 @@ Also, similar to Asio, the API expects the following from the user code:
 * ```Socket``` and ```Acceptor``` instances are NOT thread safe.
 	* This is the same as Asio.
 	* Calls to any member functions should be posted with ```Service::post```.
-* Is the responsability of the user code to manage the lifetime of objects used in the completion handlers (e.g: Sockets, Acceptor, buffers)
+* Is the responsibility of the user code to manage the lifetime of objects used in the completion handlers (e.g: Sockets, Acceptor, buffers)
 	* This is the same as Asio.
 	* For example, a given ```Socket``` instance must stay alive while there are pending asynchronous operations using it.
 	* A common solution to this lifetime problem is to put all the relevant objects and buffers in a class/struct and bind a shared_ptr to any completion handler that needs it. This effectively keeps the relevant objects alive for the duration of the asynchronous operation.
 
 ## Type of callbacks
 
-All functions/methods that initiate asynchronous work take as a parameter a callback that is executed when the work in question is completed (succesfully, in error, or cancelled).
+All functions/methods that initiate asynchronous work take as a parameter a callback that is executed when the work in question is completed (successfully, in error, or cancelled).
 
-In order to make it easier to deal with compile errors due wrong handler signature, the API classifies handlers in 3 types, instead of using templated parameters in most situations.
+In order to make it easier to deal with compile errors due wrong handler signature, the API classifies handlers in 3 types, instead of using template parameters in most situations.
 
 * PostHandler: ```void ()```
 	* Handler type for work explicitly queued with [Service::post](#service-post)
@@ -197,7 +197,7 @@ Accepts a new connection. You need to call *listen* before calling this function
 ***Parameters***
 
 * **sock** : Socket where to put the incoming connection.
-	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined othwerwise.
+	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined otherwise.
 * **timeoutMs** : Timeout for the operation, in milliseconds.
 	* The default value (-1) means no timeout should be used;
 
@@ -217,7 +217,7 @@ Starts an asynchronous accept. Once a new connection is accepted (or an error oc
 ***Parameters***
 
 * **sock** : Socket where to put the incoming connection.
-	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined othwerwise.
+	* This needs to be an unconnected socket. As-in, you didn't perform any operations on it yet. Behaviour is undefined otherwise.
 * **timeoutMs** : Timeout for the operation, in milliseconds.
 * **h** : Completion handler for the operation.
 
@@ -289,7 +289,7 @@ This function is provided just as convenience if you wish to do something czspas
 
 ***Remarks***
 
-* The available methods for sending and receiving data do not necessarly send/receive all the requested data. They complete as soon the OS says some data was sent/received.
+* The available methods for sending and receiving data do not necessarily send/receive all the requested data. They complete as soon the OS says some data was sent/received.
 	* To send/receive a buffer in its entirety, use the composed operations (e.g: *cz::spas::send*). Composed operations make multiple calls to the equivalent Socket operations until all the data is sent/received or an error occurs.
 * Only one send operation and one receive operation can be active at one point.
 	* In other words, do not make a call to any send (synchronous or asynchronous) while there is another send operation in progress. Same for receive operations.
