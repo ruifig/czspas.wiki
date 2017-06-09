@@ -65,8 +65,88 @@ In order to make it easier to deal with compile errors due wrong handler signatu
 
 ## Error
 
-FILL ME
-	* Explain that for operations with a timeout parameter, it will give an error of Error::Code::Timeout
+Instances of this class are used to indicate success or errors.
+
+***Thread safety***
+
+*Distinct objects*: Safe
+
+*Shared objects*: Unsafe
+
+### <a name="error-constructor">Constructor</a>
+
+```cpp
+Error(Code c = Code::Success); // (1)
+Error(Code c, const char* msg); // (2)
+Error(Code c, const std::string& msg) // (3)
+```
+
+***Parameters***
+
+* **c** : Error code
+* **msg** : Custom error message
+
+***Remarks***
+
+In most situations you will probably only need to use constructor (1).
+
+### <a name="error-msg">msg</a>
+
+```cpp
+const char* msg() const;
+```
+
+***Return value***
+
+Message associated with the error. In some situations it might be as simple as e.g "ConnectionClosed". Availability of a detailed error message depends where in the implementation the error occurred.
+
+### <a name="error-setmsg">setMsg</a>
+
+```cpp
+void setMsg(const char* msg);
+```
+
+Sets a custom error message.
+
+This can be useful if czspas gives you an error and you want to set a more detailed error description before passing it to other parts of the code.
+
+### <a name="error-operator-bool">operator bool()</a>
+
+***Return value***
+
+Returns *true* if this Error instance represent an error, or *false* if represent success.
+
+Note that this is intentionally reversed compared to other APIs. For example, say you have a function *bool doWork()*. Common sense says it returns *true* for success and *false* for errors. But since with czspas an error has its own class, it makes more sense to do something as:
+
+```cpp
+Error ec = socket.connect("127.0.0.1", 9000);
+
+if (ec) // As-in  "if error then"
+{
+	// An error occurred
+	printf("Failed to connect: %s\n", ec.msg());
+	// ... handle the error
+}
+```
+
+### <a name="error-code">code</a>
+
+```cpp
+Code code;
+```
+
+Error code.
+
+The following error codes are available:
+
+* **Code::Success** : The operation completed successfully
+* **Code::Cancelled** : The operation cancelled by the user.
+* **Code::Timeout** : The user specified a timeout for the operation, and operation failed to complete within that time frame.
+* **Code::ConnectionClosed** : The connection was closed, either explicitly or not (e.g: The peer closed the connection)
+* **Code::InvalidSocket** : An operation was attempted with an invalid socket.
+* **Code::Other** : Any other error. The *msg* method should provide more information about the nature of the error.
+
+Note that the list of possible error codes is intentionally short, since in most situations you don't care what the error was. You just want to know if there was an error. This design choice might change in the future.
 
 ## Service
 
@@ -178,7 +258,7 @@ Use the returned *Error* object to check for errors
 
 ***Remarks*** 
 
-(1) should is probably enough for most cases. It assumes the most common parameters for a server application, such as:
+(1) This version of send is probably enough for most cases. It assumes the most common parameters for a server application, such as:
 
 * It binds to address *0.0.0.0* (listen on any available network interface)
 * Uses the default backlog (Maximum allowed)
@@ -280,6 +360,8 @@ The native socket handle.
 This function is provided just as convenience if you wish to do something czspas doesn't support. BE CAREFUL with what you do with the handle.
 
 ## Socket
+
+***Thread safety***
 
 *Distinct objects*: Safe
 
@@ -499,22 +581,118 @@ This function is provided just as convenience if you wish to do something czspas
 
 ## Free functions
 
-FILL ME
+Free functions are all the functions that are not methods of a class
 
 ### send
 
-FILL ME
+```cpp
+size_t send(Socket& sock, const char* buf, size_t len, Error& ec); // (1)
+size_t send(Socket& sock, const char* buf, size_t len, int timeoutMs, Error& ec); // (2)
+```
+
+Synchronously sends a buffer. It will block until all the data is sent, or an error occurs.
+
+***Parameters***
+
+* **sock** : Socket used to send the data
+* **buf** : Data to send
+* **len** : Size of the data to send
+* **timeoutMs** : The timeout for the operation in milliseconds.
+* **ec** : Where you'll get the operation result (success or an error)
+
+***Return value***
+
+Number of bytes sent.
+
+If an error occurred (check *ec*) this may be smaller than *len*.
+
+Note that this doesn't necessarily means the peer received the data. Just means the data was passed to the Operating System's transport layer.
+
+***Remarks***
+
+Note that contrary to the *Socket::sendSome*, this function will try to send all the data instead of returning as soon as some data is sent.
+
+This function is implemented as multiple calls to *Socket::sendSome*, so don't call any other send operation on the same Socket while this one is running.
+
+(1) Assumes a timeout of -1 (no timeout)
 
 ### asyncSend
 
-FILL ME
+```cpp
+void asyncSend(Socket& sock, const char* buf, size_t len, TransferHandler&& h); // (1)
+void asyncSend(Socket& sock, const char* buf, size_t len, int TimeoutMs, TransferHandler&& h); // (2)
+```
+
+Asynchronously sends data. The provided handler is called when all the data was sent or an error occurs.
+
+***Parameters***
+
+* **sock** : Socket used to send the data
+* **buf** : Data to send
+* **len** : Size of the data to send
+* **timeoutMs** : The timeout for the operation in milliseconds.
+* **h** : Completion handler for the operation.
+
+***Remarks***
+
+Note that contrary to *Socket::asyncSendSome*, this function will try to send all the data instead of considering the operation complete as soon as some data was sent.
+
+This function is implemented as multiple calls to *Socket::asyncSendSome*, so don't call any send operations on the same Socket while this one is running.
+
+(1) Assumes a timeout of -1 (no timeout)
 
 ## receive
 
-FILL ME
+```cpp
+size_t receive(Socket& sock, char* buf, size_t len, Error& ec); // (1)
+size_t receive(Socket& sock, char* buf, size_t len, int timeoutMs,  Error& ec); // (2)
+```
+
+Synchronously receives data. It will block until the amount of data specified is received or an error occurs.
+
+***Parameters***
+
+* **sock** : Socket used to receive the data
+* **buf** : Where to receive the data
+* **len** : Size of the data to receive
+* **timeoutMs** : The timeout for the operation in milliseconds.
+* **ec** : Where you'll get the operation result (success or an error)
+
+***Return value***
+
+Number of bytes received.
+
+If an error occurred (check *ec*) this may be smaller than *len*.
+
+***Remarks***
+
+Note that contrary to the *Socket::receiveSome*, this function will try to receive the amount of data specified instead of returning as soon as some data is received.
+
+This function is implemented as multiple calls to *Socket::receiveSome*, so don't call any other receive operations on the same Socket while this one is running.
+
+(1) Assumes a timeout of -1 (no timeout)
 
 ## asyncReceive
 
-FILL ME
+```cpp
+void asyncReceive(Socket& sock, char* buf, size_t len, TransferHandler&& h); // (1)
+void asyncReceive(Socket& sock, char* buf, size_t len, int timeoutMs, TransferHandler&& h); // (2)
+```
 
+Asynchronously receives data. The provided handler is called when the amount of data specified is received or an error occurred.
 
+***Parameters***
+
+* **sock** : Socket used to send the data
+* **buf** : Where to receive the data
+* **len** : Size of the data to receive
+* **timeoutMs** : The timeout for the operation in milliseconds.
+* **h** : Completion handler for the operation.
+
+***Remarks***
+
+Note that contrary to *Socket::asyncReceiveSome*, this function will try to receive the amount of data specified instead of considering the operation complete as soon as some data is received.
+
+This function is implemented as multiple calls to *Socket::asyncReceiveSome*, so don't call any send operations on the same Socket while this one is running.
+
+(1) Assumes a timeout of -1 (no timeout)
